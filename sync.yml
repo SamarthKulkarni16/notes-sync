@@ -1,0 +1,31 @@
+name: Sync Simplenote journal to Supabase
+
+on:
+  schedule:
+    # Every Monday at 03:00 UTC (~8:30 AM IST). Adjust as you like.
+    - cron: "0 3 * * 1"
+  workflow_dispatch: {}  # lets you trigger it manually from the Actions tab
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run sync
+        env:
+          SIMPLENOTE_EMAIL: ${{ secrets.SIMPLENOTE_EMAIL }}
+          SIMPLENOTE_PASSWORD: ${{ secrets.SIMPLENOTE_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: python sync.py
